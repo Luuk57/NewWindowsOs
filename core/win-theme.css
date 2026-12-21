@@ -1,0 +1,98 @@
+:root {
+  --win-bg: #c0c0c0;
+  --win-surface: #dfdfdf;
+  --win-paper: #ffffff;
+  --win-ink: #000000;
+  --win-muted: #444444;
+  --win-title-a: #000080;
+  --win-title-b: #1084d0;
+  --win-title-ink: #ffffff;
+  --win-border-hi: #ffffff;
+  --win-border-lo: #000000;
+  --win-border-mid: #808080;
+  --win-ok: #1e9e35;
+  --win-warn: #e67e00;
+  --win-danger: #cc0000;
+  --win-font: "MS Sans Serif", Tahoma, Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
+  background: var(--win-bg);
+  color: var(--win-ink);
+  font-family: var(--win-font);
+}
+
+.win-topbar {
+  background: linear-gradient(90deg, var(--win-title-a), var(--win-title-b));
+  color: var(--win-title-ink);
+  padding: 8px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: bold;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.win-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.win-btn {
+  background: var(--win-bg);
+  color: var(--win-ink);
+  border-top: 2px solid var(--win-border-hi);
+  border-left: 2px solid var(--win-border-hi);
+  border-right: 2px solid var(--win-border-lo);
+  border-bottom: 2px solid var(--win-border-lo);
+  padding: 6px 12px;
+  font-size: 14px;
+  font-weight: bold;
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.win-btn:active {
+  border-top: 2px solid var(--win-border-lo);
+  border-left: 2px solid var(--win-border-lo);
+  border-right: 2px solid var(--win-border-hi);
+  border-bottom: 2px solid var(--win-border-hi);
+  background: var(--win-surface);
+}
+
+.win-btn.active {
+  background: var(--win-title-a);
+  color: var(--win-title-ink);
+}
+
+.win-btn.danger {
+  color: #900000;
+}
+
+.win-box {
+  background: var(--win-surface);
+  color: var(--win-ink);
+  border-top: 2px solid var(--win-border-hi);
+  border-left: 2px solid var(--win-border-hi);
+  border-right: 2px solid var(--win-border-mid);
+  border-bottom: 2px solid var(--win-border-mid);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
