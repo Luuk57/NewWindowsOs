@@ -42,7 +42,7 @@
       align-items: center;
     }
     .launcher-body {
-      padding: 16px;
+      padding: 20px 16px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -59,7 +59,7 @@
       background: var(--win-surface);
       color: var(--win-ink);
       text-decoration: none;
-      padding: 18px 14px;
+      padding: 24px 14px;
       border-top: 2px solid var(--win-border-hi);
       border-left: 2px solid var(--win-border-hi);
       border-right: 2px solid var(--win-border-lo);
@@ -67,7 +67,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       font-weight: bold;
       font-size: 18px;
       text-align: center;
@@ -77,6 +77,10 @@
       border-left: 2px solid var(--win-border-lo);
       border-right: 2px solid var(--win-border-hi);
       border-bottom: 2px solid var(--win-border-hi);
+    }
+    .choice-icon {
+      font-size: 36px;
+      line-height: 1;
     }
     .choice-sub {
       font-size: 13px;
@@ -104,18 +108,16 @@
       <div class="launcher-body">
         <div class="choice-grid">
           <a class="choice-btn" href="tablet.html">
-            <span>🖥️ Tablet / PC</span>
+            <span class="choice-icon">🖥️</span>
+            <span>Tablet / PC</span>
             <span class="choice-sub">Bureaublad met vensters</span>
           </a>
           <a class="choice-btn" href="telefoon.html">
-            <span>📱 Telefoon</span>
+            <span class="choice-icon">📱</span>
+            <span>Telefoon</span>
             <span class="choice-sub">Tegels voor onderweg</span>
           </a>
         </div>
-        <a class="choice-btn" href="proggies/vocht.html">
-          <span>💧 Vocht (POS &amp; Lijsten)</span>
-          <span class="choice-sub">Direct openen op Google Sheets</span>
-        </a>
       </div>
       <div class="status-bar">
         <span>Backend: Google Sheets</span>
