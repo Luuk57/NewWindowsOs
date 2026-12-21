@@ -25,6 +25,16 @@ export const MODULES = [
   tabletUrl: "proggies/dialyse.html",
   phoneUrl: "proggies/dialyse_telefoon.html",
   svgIcon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect x='6' y='8' width='36' height='32' rx='4' fill='%23ffffff' stroke='%23000' stroke-width='3'/><path d='M24 14 v20 M14 24 h20' stroke='%23d32f2f' stroke-width='6' stroke-linecap='round'/></svg>"
+},
+  {
+  id: "waardering_chauffeurs",
+  name: "Waardering Chauffeurs",
+  phoneName: "Waardering",
+  icon: "⭐",
+  tabletUrl: "proggies/waardering_chauffeurs.html",
+  phoneUrl: "proggies/waardering_chauffeurs.html",
+  svgIcon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><polygon points='24,5 29.8,17.2 43,19.1 33.5,28.3 35.7,41.5 24,35.2 12.3,41.5 14.5,28.3 5,19.1 18.2,17.2' fill='%23ffd400' stroke='%23000' stroke-width='2.5'/></svg>"
 }
+
 
 ];
