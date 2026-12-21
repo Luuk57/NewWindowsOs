@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Dialyse (Telefoon)</title>
+  <meta name="theme-color" content="#000080">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="MijnWindows">
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png">
+  <link rel="stylesheet" href="../core/win-theme.css">
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background: #d9d9d9;
+      color: #000;
+      font-family: Tahoma, Arial, sans-serif;
+    }
+
+    .topbar {
+      background: linear-gradient(90deg, #000080, #1084d0);
+      color: #fff;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 19px;
+      font-weight: bold;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .back-btn {
+      color: #fff;
+      text-decoration: none;
+      font-size: 14px;
+      background: #1084d0;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.4);
+    }
+
+    .sync-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      background: rgba(255,255,255,0.16);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: bold;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #2ecc71;
+    }
+    .dot.err { background: #ff4d4d; }
+    .dot.pulse { box-shadow: 0 0 0 5px rgba(46, 204, 113, 0.45); }
+
+    .wrap {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 640px;
+      margin: 0 auto 40px auto;
+    }
+
+    .btn-main {
+      width: 100%;
+      padding: 14px;
+      font-size: 18px;
+      font-weight: bold;
+      border: 2px solid #000;
+      border-radius: 10px;
+      background: #1e9e35;
+      color: #fff;
+      cursor: pointer;
+    }
+    .btn-main:active { transform: scale(0.99); }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: bold;
+      color: #000080;
+      margin: 4px 2px 0 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .card {
+      background: #fff;
+      border: 2px solid #000;
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 2px 0 rgba(0,0,0,0.2);
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-date {
+      font-size: 18px;
+      font-weight: bold;
+      color: #000080;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #fff;
+    }
+    .badge.blue { background: #1084d0; }
+    .badge.green { background: #1e9e35; }
+    .badge.orange { background: #e67e00; }
+    .badge.red { background: #cc0000; }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      font-size: 15px;
+    }
+    .info-box {
+      background: #f2f2f2;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      padding: 6px 8px;
+    }
+    .info-label {
+      font-size: 12px;
+      color: #444;
+      display: block;
+    }
+    .info-val {
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    .uf-green { background: #d8f5dd; color: #0f5c1e; border-color: #1e9e35; }
+    .uf-orange { background: #ffe8c2; color: #8a4b00; border-color: #e67e00; }
+    .uf-red { background: #ffd4d4; color: #8f0000; border-color: #cc0000; }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .btn {
+      padding: 12px 10px;
+      font-size: 16px;
+      font-weight: bold;
+      border: 2px solid #000;
+      border-radius: 8px;
+      cursor: pointer;
+      color: #fff;
+      text-align: center;
+    }
+    .btn.blue { background: #1084d0; }
+    .btn.green { background: #1e9e35; }
+    .btn.red { background: #b81d13; }
+    .btn.gray { background: #e0e0e0; color: #000; }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .modal-bg.open { display: flex; }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 640px;
+      max-height: 94vh;
+      overflow-y: auto;
+      background: #f0f0f0;
+      border-top: 4px solid #000080;
+      border-radius: 14px 14px 0 0;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 19px;
+      font-weight: bold;
+      color: #000080;
+      position: sticky;
+      top: 0;
+      background: #f0f0f0;
+      padding-bottom: 6px;
+      border-bottom: 2px solid #ccc;
+      z-index: 5;
+    }
+
+    .auto-hint {
+      font-size: 13px;
+      color: #0b4f7a;
+      background: #dceeff;
+      border: 1px solid #7ab8e6;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-weight: bold;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 14px; font-weight: bold; color: #222; }
+
+    input, select, textarea {
+      width: 100%;
+      font-size: 17px;
+      padding: 10px;
+      border: 2px solid #555;
+      border-radius: 8px;
+      background: #fff;
+      color: #000;
+      font-family: inherit;
+    }
+    input[readonly] {
+      background: #e9e9e9;
+      font-weight: bold;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+
+    .vp-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #fff;
+      border: 2px solid #777;
+      border-radius: 8px;
+      padding: 8px;
+      min-height: 48px;
+    }
+    .vp-chip {
+      background: #f2f2f2;
+      color: #000;
+      border: 2px solid #555;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .vp-chip.selected {
+      background: #000080;
+      color: #fff;
+      border-color: #000080;
+    }
+    .vp-selected {
+      font-size: 14px;
+      font-weight: bold;
+      color: #000080;
+      margin-top: 2px;
+    }
+
+    .quick-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .quick-btn {
+      padding: 10px 12px;
+      font-size: 15px;
+      font-weight: bold;
+      border: 2px solid #000;
+      border-radius: 8px;
+      background: #1084d0;
+      color: #fff;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .check-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .check-card {
+      background: #fff;
+      border: 2px solid #777;
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: bold;
+    }
+    .check-card input[type="checkbox"] {
+      width: 24px;
+      height: 24px;
+      margin: 0;
+    }
+
+    .empty {
+      background: #fff;
+      border: 2px dashed #999;
+      border-radius: 10px;
+      padding: 18px;
+      text-align: center;
+      color: #555;
+      font-size: 16px;
+    }
+
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%) translateY(20px);
+      background: #145a24;
+      color: #fff;
+      border: 2px solid #2ecc71;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.2s;
+      z-index: 9999;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    #toast.err { background: #7a0000; border-color: #ff4d4d; }
+    #toast.sync { background: #0b4f7a; border-color: #66c7ff; }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="topbar-left">
+      <a class="back-btn" href="../telefoon.html">◀ Terug</a>
+      <span>🩺 Dialyse</span>
+    </div>
+    <div class="sync-pill">
+      <span class="dot" id="syncDot"></span>
+      <span id="fbState">Laden...</span>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <button class="btn-main" id="btnNew">➕ Nieuwe dialyse</button>
+
+    <div class="section-title">Openstaand, bezig &amp; afgerond (nog niet in archief)</div>
+    <div id="listOpen" style="display:flex;flex-direction:column;gap:10px;"></div>
+
+    <div class="section-title">Komende geplande dialyses</div>
+    <div id="listPlanned" style="display:flex;flex-direction:column;gap:10px;"></div>
+  </div>
+
+  <!-- INVUL / BEWERK SCHERM -->
+  <div class="modal-bg" id="editModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <span>🩺 Dialyse invullen</span>
+        <button class="btn gray" style="padding:6px 12px;" type="button" onclick="closeModal()">Sluiten</button>
+      </div>
+
+      <div class="auto-hint">⚡ Elke aanvulling blijft in dezelfde regel op de tablet.</div>
+
+      <form id="dialyseForm" onsubmit="return false;" style="display:flex;flex-direction:column;gap:12px;">
+        <input type="hidden" id="dId">
+        <input type="hidden" id="dPlanningId">
+        <input type="hidden" id="dHerhaling">
+        <input type="hidden" id="dEinddatum">
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="dType">Type</label>
+            <select id="dType">
+              <option value="Nacht">Nacht</option>
+              <option value="Dag">Dag</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="dStatus">Status (automatisch)</label>
+            <select id="dStatus">
+              <option value="Gepland">Gepland</option>
+              <option value="Bezig">Bezig</option>
+              <option value="Afgerond">Afgerond</option>
+              <option value="verwijderd">verwijderd</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="dAfspraak">Afspraak datum/tijd</label>
+            <input type="datetime-local" id="dAfspraak" required>
+          </div>
+          <div class="field full">
+            <label for="dStart">Start datum/tijd</label>
+            <div class="quick-row">
+              <input type="datetime-local" id="dStart">
+              <button type="button" class="quick-btn" id="btnStartNu">Nu</button>
+            </div>
+          </div>
+          <div class="field full">
+            <label for="dStop">Stop datum/tijd</label>
+            <div class="quick-row">
+              <input type="datetime-local" id="dStop">
+              <button type="button" class="quick-btn" id="btnStopNu">Nu</button>
+            </div>
+          </div>
+          <div class="field full">
+            <label for="dDuur">Duur</label>
+            <input type="text" id="dDuur" readonly placeholder="-">
+          </div>
+          <div class="field full">
+            <label>Verpleging (meerdere namen mogelijk)</label>
+            <div id="verplegingChips" class="vp-chips"></div>
+            <div class="quick-row">
+              <input type="text" id="vpNewName" placeholder="Nieuwe naam...">
+              <button type="button" class="quick-btn" id="btnAddV">➕</button>
+            </div>
+            <div class="vp-selected" id="vpSelectedText">Gekozen: -</div>
+          </div>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="dKant">Kant</label>
+            <input type="number" step="1" id="dKant">
+          </div>
+          <div class="field">
+            <label for="dBed">Bed</label>
+            <input type="number" step="1" id="dBed">
+          </div>
+          <div class="field full">
+            <label for="dMachine">Machine</label>
+            <input type="number" step="1" id="dMachine">
+          </div>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="dPre">Pre gewicht (kg)</label>
+            <input type="number" step="0.1" inputmode="decimal" id="dPre">
+          </div>
+          <div class="field">
+            <label for="dPost">Post gewicht (kg)</label>
+            <input type="number" step="0.1" inputmode="decimal" id="dPost">
+          </div>
+          <div class="field">
+            <label for="dDroog">Droog gewicht (kg)</label>
+            <input type="number" step="0.1" inputmode="decimal" id="dDroog">
+          </div>
+          <div class="field">
+            <label for="dUfAdvies">UF advies (L)</label>
+            <input type="number" step="0.1" id="dUfAdvies" readonly>
+          </div>
+          <div class="field">
+            <label for="dUfIngesteld">UF ingesteld (L)</label>
+            <input type="number" step="0.1" inputmode="decimal" id="dUfIngesteld">
+          </div>
+          <div class="field">
+            <label for="dUfWerkelijk">UF werkelijk (Pre-Post)</label>
+            <input type="number" step="0.1" id="dUfWerkelijk" readonly>
+          </div>
+          <div class="field full">
+            <label for="dGeschat">Geschat gewicht (kg)</label>
+            <input type="number" step="0.1" id="dGeschat" readonly>
+          </div>
+        </div>
+
+        <div class="check-grid">
+          <label class="check-card"><input type="checkbox" id="dFragmin2500"> Fragmin 2500</label>
+          <label class="check-card"><input type="checkbox" id="dFragmin5000"> Fragmin 5000</label>
+          <label class="check-card"><input type="checkbox" id="dEpo"> Epo</label>
+          <label class="check-card"><input type="checkbox" id="dVenofer"> Venofer</label>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="dShuntMeting">Shuntflow meting</label>
+            <select id="dShuntMeting">
+              <option value="Nee">Nee</option>
+              <option value="Ja">Ja</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="dShuntResultaat">Shuntflow resultaat</label>
+            <input type="text" id="dShuntResultaat" placeholder="bijv. 950">
+          </div>
+          <div class="field full">
+            <label for="dVerslag">Verslag</label>
+            <textarea id="dVerslag" placeholder="Bijzonderheden..."></textarea>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script type="module">
+    import { subscribe, setData, updateData } from "../core/win-bus.js";
+
+    const P_LOGS = "dialyse/logs";
+    const P_PLAN = "dialyse/planning";
+    const P_LISTS = "dialyse/lijsten";
+    const P_SETTINGS = "dialyse/instellingen";
+
+    const DEVICE_ID = sessionStorage.getItem("dialyse_device_id") || (() => {
+      const id = "tel_" + Math.random().toString(36).slice(2, 9);
+      sessionStorage.setItem("dialyse_device_id", id);
+      return id;
+    })();
+
+    let logs = [];
+    let plannedRaw = [];
+    let lists = { verpleging: [] };
+    let selectedVerpleging = new Set();
+    let settings = { kant: "3", bed: "12", machine: "", droogGewicht: "109.0" };
+    let ufIngManualEdited = false;
+    let stopManualEdited = false;
+    let statusManualEdited = false;
+    let isHydratingModal = false;
+    let activeModalLogId = "";
+    let autoSaveTimer = null;
+    let saveQueue = Promise.resolve();
+    let toastTimer = null;
+    let pulseTimer = null;
+    let firstLoad = { logs: true, plan: true, lists: true, settings: true };
+    let lastSig = { logs: "", plan: "", lists: "", settings: "" };
+
+    const $ = id => document.getElementById(id);
+
+    function parseVerpleging(val) {
+      if (Array.isArray(val)) return val.map(v => String(v).trim()).filter(Boolean);
+      if (typeof val === "string" && val.trim()) return val.split(",").map(s => s.trim()).filter(Boolean);
+      return [];
+    }
+
+    function renderVerplegingChips() {
+      const wrap = $("verplegingChips");
+      wrap.innerHTML = "";
+      const allNames = [...new Set([...(lists.verpleging || []), ...selectedVerpleging])]
+        .filter(Boolean)
+        .sort((a, b) => a.localeCompare(b, "nl"));
+
+      if (!allNames.length) {
+        wrap.innerHTML = `<span style="color:#555;font-size:14px;">Nog geen namen. Voeg er hieronder een toe.</span>`;
+      } else {
+        allNames.forEach(name => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const active = selectedVerpleging.has(name);
+          btn.className = "vp-chip" + (active ? " selected" : "");
+          btn.textContent = (active ? "✓ " : "") + name;
+          btn.onclick = () => {
+            if (selectedVerpleging.has(name)) selectedVerpleging.delete(name);
+            else selectedVerpleging.add(name);
+            renderVerplegingChips();
+            scheduleAutoSave(true);
+          };
+          wrap.appendChild(btn);
+        });
+      }
+
+      const chosen = [...selectedVerpleging];
+      $("vpSelectedText").textContent = chosen.length ? `Gekozen: ${chosen.join(", ")}` : "Gekozen: -";
+    }
+
+    async function addVerplegingName(name, notify = true) {
+      const clean = (name || "").trim();
+      if (!clean) return;
+      if (!lists.verpleging.some(x => x.toLowerCase() === clean.toLowerCase())) {
+        lists.verpleging.push(clean);
+        lists.verpleging.sort((a, b) => a.localeCompare(b, "nl"));
+        try { await setData(P_LISTS, { ...lists, updatedBy: DEVICE_ID, ts: Date.now() }); } catch {}
+      }
+      selectedVerpleging.add(clean);
+      renderVerplegingChips();
+      if (notify) toast("Live opgeslagen");
+    }
+
+    $("btnAddV").onclick = async () => {
+      const inp = $("vpNewName");
+      const naam = inp.value.trim();
+      if (!naam) return;
+      await addVerplegingName(naam, true);
+      inp.value = "";
+      scheduleAutoSave(true);
+    };
+
+    function newLogKey() {
+      return "dlg_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+    }
+
+    function findExistingLogId(planningId, afspraakIso) {
+      const day = (afspraakIso || "").slice(0, 10);
+      if (planningId && day) {
+        const match = logs.find(l => l.planningId === planningId && (l.afspraak || "").slice(0, 10) === day);
+        if (match) return match.id;
+      }
+      if (day) {
+        const sameDay = logs.find(l => !isDeleted(l) && (l.afspraak || "").slice(0, 10) === day);
+        if (sameDay) return sameDay.id;
+      }
+      return "";
+    }
+
+    function flushAutoSave() {
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = null;
+      return enqueueSave(true);
+    }
+
+    window.closeModal = async () => {
+      await flushAutoSave();
+      activeModalLogId = "";
+      $("editModal").classList.remove("open");
+    };
+
+    function toast(msg, mode = "ok") {
+      const el = $("toast");
+      el.textContent = msg;
+      el.className = "show" + (mode === "err" ? " err" : mode === "sync" ? " sync" : "");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.className = ""; }, 2000);
+    }
+
+    function markLive(remoteLabel = "", meta = null) {
+      $("fbState").textContent = meta && meta.fromCache ? "Cache" : "Live";
+      $("syncDot").className = "dot pulse";
+      clearTimeout(pulseTimer);
+      pulseTimer = setTimeout(() => { $("syncDot").className = "dot"; }, 700);
+      if (remoteLabel) toast(`🔄 Live opgeslagen (${remoteLabel})`, "sync");
+    }
+
+    function markErr() {
+      $("fbState").textContent = "Offline/Cache";
+      $("syncDot").className = "dot err";
+    }
+
+    function nowLocalDT() {
+      const d = new Date();
+      const p = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+
+    function toIsoLocal(d) {
+      const p = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+
+    function addMinutesToIso(iso, mins) {
+      if (!iso) return "";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return "";
+      d.setMinutes(d.getMinutes() + mins);
+      return toIsoLocal(d);
+    }
+
+    function fmtDT(iso) { return iso ? iso.replace("T", " ") : "-"; }
+
+    function ufClass(val) {
+      const n = parseFloat(val);
+      if (Number.isNaN(n)) return "";
+      if (n >= 4.5) return "uf-red";
+      if (n >= 4.0) return "uf-orange";
+      return "uf-green";
+    }
+
+    function isDeleted(item) {
+      return String(item?.status || "").trim().toLowerCase() === "verwijderd";
+    }
+
+    function isArchiveReady(item) {
+      if (isDeleted(item)) return false;
+      const stopStr = (item?.stop || "").trim();
+      if (!stopStr) return false;
+      const stopMs = new Date(stopStr).getTime();
+      if (Number.isNaN(stopMs)) return false;
+      return Date.now() >= stopMs + 4 * 60 * 60 * 1000;
+    }
+
+    function computeAutoStatus(item, currentStatus = "") {
+      if (String(currentStatus || item?.status || "").trim().toLowerCase() === "verwijderd") {
+        return "verwijderd";
+      }
+      const stopStr = (item?.stop || "").trim();
+      if (stopStr) {
+        const stopMs = new Date(stopStr).getTime();
+        if (!Number.isNaN(stopMs) && Date.now() >= stopMs) {
+          return "Afgerond";
+        }
+      }
+      const startStr = (item?.start || "").trim();
+      if (startStr) return "Bezig";
+      return "Gepland";
+    }
+
+    function calcDuur(start, stop) {
+      if (!start || !stop) return "";
+      const s = new Date(start).getTime();
+      const e = new Date(stop).getTime();
+      if (Number.isNaN(s) || Number.isNaN(e) || e < s) return "";
+      const min = Math.round((e - s) / 60000);
+      return `${Math.floor(min / 60)}u ${min % 60}m`;
+    }
+
+    function applyAutoStopIfNeeded(force = false) {
+      const type = $("dType").value;
+      const afspraak = $("dAfspraak").value;
+      const start = $("dStart").value;
+      if (type === "Nacht") {
+        const calc = addMinutesToIso(afspraak, 7 * 60 + 30);
+        if (calc && (force || !stopManualEdited || !$("dStop").value)) $("dStop").value = calc;
+      } else if (type === "Dag") {
+        const calc = addMinutesToIso(start || afspraak, 4 * 60);
+        if (calc && (force || !stopManualEdited || !$("dStop").value)) $("dStop").value = calc;
+      }
+    }
+
+    function recalcForm() {
+      applyAutoStopIfNeeded(false);
+      $("dDuur").value = calcDuur($("dStart").value, $("dStop").value);
+
+      if (!statusManualEdited) {
+        $("dStatus").value = computeAutoStatus({
+          start: $("dStart").value,
+          stop: $("dStop").value,
+          status: $("dStatus").value
+        }, $("dStatus").value);
+      }
+
+      const toeslag = $("dType").value === "Dag" ? 0.6 : 0.3;
+      const pre = parseFloat($("dPre").value);
+      const post = parseFloat($("dPost").value);
+      const droog = parseFloat($("dDroog").value);
+
+      let adviesStr = "";
+      if (!Number.isNaN(pre) && !Number.isNaN(droog)) {
+        const advies = Math.round(((pre - droog) + toeslag) * 10) / 10;
+        adviesStr = advies.toFixed(1);
+        $("dUfAdvies").value = adviesStr;
+        $("dUfAdvies").className = ufClass(advies);
+      } else {
+        $("dUfAdvies").value = "";
+        $("dUfAdvies").className = "";
+      }
+
+      if (!ufIngManualEdited && adviesStr !== "") $("dUfIngesteld").value = adviesStr;
+
+      if (!Number.isNaN(pre) && !Number.isNaN(post)) {
+        $("dUfWerkelijk").value = (Math.round((pre - post) * 10) / 10).toFixed(1);
+      } else {
+        $("dUfWerkelijk").value = "";
+      }
+
+      const ufIng = parseFloat($("dUfIngesteld").value);
+      if (!Number.isNaN(pre) && !Number.isNaN(ufIng)) {
+        $("dGeschat").value = (Math.round(((pre - ufIng) + toeslag) * 10) / 10).toFixed(1);
+      } else {
+        $("dGeschat").value = "";
+      }
+    }
+
+    function buildPayloadFromModal() {
+      recalcForm();
+      const startVal = $("dStart").value;
+      const stopVal = $("dStop").value;
+      const statusVal = statusManualEdited
+        ? $("dStatus").value
+        : computeAutoStatus({ start: startVal, stop: stopVal, status: $("dStatus").value }, $("dStatus").value);
+
+      return {
+        planningId: $("dPlanningId").value || "",
+        herhaling: $("dHerhaling").value || "Geen",
+        einddatum: $("dEinddatum").value || "",
+        status: statusVal,
+        type: $("dType").value,
+        afspraak: $("dAfspraak").value,
+        start: startVal,
+        stop: stopVal,
+        duur: $("dDuur").value,
+        verpleging: [...selectedVerpleging],
+        kant: $("dKant").value.trim(),
+        bed: $("dBed").value.trim(),
+        machine: $("dMachine").value.trim(),
+        preGewicht: $("dPre").value,
+        postGewicht: $("dPost").value,
+        droogGewicht: $("dDroog").value,
+        ufAdvies: $("dUfAdvies").value,
+        ufIngesteld: $("dUfIngesteld").value,
+        ufWerkelijk: $("dUfWerkelijk").value,
+        geschatGewicht: $("dGeschat").value,
+        fragmin2500: $("dFragmin2500").checked,
+        fragmin5000: $("dFragmin5000").checked,
+        epo: $("dEpo").checked,
+        venofer: $("dVenofer").checked,
+        shuntflowMeting: $("dShuntMeting").value,
+        shuntflowResultaat: $("dShuntResultaat").value.trim(),
+        verslag: $("dVerslag").value.trim(),
+        updatedBy: DEVICE_ID,
+        ts: Date.now()
+      };
+    }
+
+    function enqueueSave(showToast = true) {
+      saveQueue = saveQueue.then(async () => {
+        if (!$("editModal").classList.contains("open")) return;
+        const payload = buildPayloadFromModal();
+        const id = activeModalLogId || $("dId").value || findExistingLogId(payload.planningId, payload.afspraak) || newLogKey();
+        activeModalLogId = id;
+        $("dId").value = id;
+
+        try {
+          const exists = logs.some(l => l.id === id);
+          if (exists) await updateData(`${P_LOGS}/${id}`, payload);
+          else await setData(`${P_LOGS}/${id}`, payload);
+          if (showToast) toast("Live opgeslagen");
+        } catch (err) {
+          toast("❌ Fout: " + err.message, "err");
+        }
+      });
+      return saveQueue;
+    }
+
+    function scheduleAutoSave(immediate = false) {
+      if (isHydratingModal) return;
+      recalcForm();
+      clearTimeout(autoSaveTimer);
+      if (immediate) {
+        enqueueSave(true);
+      } else {
+        autoSaveTimer = setTimeout(() => enqueueSave(true), 400);
+      }
+    }
+
+    $("dType").addEventListener("change", () => { stopManualEdited = false; ufIngManualEdited = false; scheduleAutoSave(true); });
+    $("dStatus").addEventListener("change", () => { statusManualEdited = true; scheduleAutoSave(true); });
+    $("dShuntMeting").addEventListener("change", () => scheduleAutoSave(true));
+    $("dAfspraak").addEventListener("input", () => { if ($("dType").value === "Nacht") stopManualEdited = false; scheduleAutoSave(false); });
+    $("dStart").addEventListener("input", () => { if ($("dType").value === "Dag") stopManualEdited = false; statusManualEdited = false; scheduleAutoSave(false); });
+    $("dStop").addEventListener("input", () => { stopManualEdited = true; statusManualEdited = false; scheduleAutoSave(false); });
+    ["dPre", "dPost", "dDroog", "dKant", "dBed", "dMachine", "dShuntResultaat", "dVerslag"].forEach(id => {
+      $(id).addEventListener("input", () => scheduleAutoSave(false));
+    });
+    $("dUfIngesteld").addEventListener("input", () => { ufIngManualEdited = true; scheduleAutoSave(false); });
+    ["dFragmin2500", "dFragmin5000", "dEpo", "dVenofer"].forEach(id => {
+      $(id).addEventListener("change", () => scheduleAutoSave(true));
+    });
+
+    $("btnStartNu").onclick = () => {
+      $("dStart").value = nowLocalDT();
+      statusManualEdited = false;
+      if ($("dType").value === "Dag") stopManualEdited = false;
+      scheduleAutoSave(true);
+    };
+    $("btnStopNu").onclick = () => {
+      $("dStop").value = nowLocalDT();
+      stopManualEdited = true;
+      statusManualEdited = false;
+      scheduleAutoSave(true);
+    };
+
+    async function openModal(data = {}, createImmediately = false) {
+      isHydratingModal = true;
+      ufIngManualEdited = Boolean(data.ufIngesteld !== undefined && data.ufIngesteld !== "");
+      stopManualEdited = Boolean(data.stop);
+      statusManualEdited = false;
+
+      const resolvedId = data.id || findExistingLogId(data.planningId, data.afspraak) || newLogKey();
+      activeModalLogId = resolvedId;
+
+      $("dId").value = resolvedId;
+      $("dPlanningId").value = data.planningId || "";
+      $("dHerhaling").value = data.herhaling || "Geen";
+      $("dEinddatum").value = data.einddatum || "";
+      $("dType").value = data.type || "Nacht";
+      $("dStatus").value = computeAutoStatus(data, data.status || "Gepland");
+      $("dAfspraak").value = data.afspraak || nowLocalDT();
+      $("dStart").value = data.start || "";
+      $("dStop").value = data.stop || "";
+      $("dDuur").value = data.duur || "";
+      selectedVerpleging = new Set(parseVerpleging(data.verpleging));
+      $("vpNewName").value = "";
+      renderVerplegingChips();
+      $("dKant").value = data.kant !== undefined && data.kant !== "" ? data.kant : (settings.kant ?? "3");
+      $("dBed").value = data.bed !== undefined && data.bed !== "" ? data.bed : (settings.bed ?? "12");
+      $("dMachine").value = data.machine !== undefined && data.machine !== "" ? data.machine : (settings.machine ?? "");
+      $("dPre").value = data.preGewicht ?? "";
+      $("dPost").value = data.postGewicht ?? "";
+      $("dDroog").value = data.droogGewicht ?? (settings.droogGewicht ?? "109.0");
+      $("dUfIngesteld").value = data.ufIngesteld ?? "";
+      $("dUfWerkelijk").value = data.ufWerkelijk ?? "";
+      $("dFragmin2500").checked = Boolean(data.fragmin2500);
+      $("dFragmin5000").checked = Boolean(data.fragmin5000);
+      $("dEpo").checked = Boolean(data.epo);
+      $("dVenofer").checked = Boolean(data.venofer);
+      $("dShuntMeting").value = data.shuntflowMeting || "Nee";
+      $("dShuntResultaat").value = data.shuntflowResultaat || "";
+      $("dVerslag").value = data.verslag || "";
+      recalcForm();
+      $("editModal").classList.add("open");
+      isHydratingModal = false;
+
+      if (createImmediately) {
+        await enqueueSave(true);
+      }
+    }
+
+    function isPlanningBlocked(planItem, isoLocal) {
+      const evDate = (isoLocal || "").slice(0, 10);
+      const dd = planItem.deletedDates && typeof planItem.deletedDates === "object" ? planItem.deletedDates : {};
+      if (evDate && dd[evDate]) return true;
+      if ((planItem.herhaling || "Geen") === "Geen" && isDeleted(planItem)) return true;
+      return false;
+    }
+
+    function expandPlanning(item) {
+      const start = new Date(item.afspraak);
+      if (Number.isNaN(start.getTime())) return [];
+      const h = item.herhaling || "Geen";
+      if (h === "Geen" || !item.einddatum) return [{ ...item, dt: start }];
+      const end = new Date(item.einddatum + "T23:59:59");
+      if (end < start) return [{ ...item, dt: start }];
+      const out = []; let steps = 0; const cur = new Date(start);
+      if (h === "Elke dag" || h === "Om de dag") {
+        const step = h === "Elke dag" ? 1 : 2;
+        while (cur <= end && steps++ < 250) { out.push({ ...item, dt: new Date(cur) }); cur.setDate(cur.getDate() + step); }
+      } else if (h === "Ma-wo-vrij" || h === "Di-do-za") {
+        const days = h === "Ma-wo-vrij" ? new Set([1, 3, 5]) : new Set([2, 4, 6]);
+        while (cur <= end && steps++ < 250) { if (days.has(cur.getDay())) out.push({ ...item, dt: new Date(cur) }); cur.setDate(cur.getDate() + 1); }
+      } else if (h === "Wekelijks") {
+        while (cur <= end && steps++ < 250) { out.push({ ...item, dt: new Date(cur) }); cur.setDate(cur.getDate() + 7); }
+      } else if (h === "Maandelijks") {
+        let m = 0;
+        while (steps++ < 250) { const d = new Date(start); d.setMonth(start.getMonth() + m++); if (d > end) break; out.push({ ...item, dt: d }); }
+      } else if (h === "Jaarlijks") {
+        let y = 0;
+        while (steps++ < 250) { const d = new Date(start); d.setFullYear(start.getFullYear() + y++); if (d > end) break; out.push({ ...item, dt: d }); }
+      }
+      return out;
+    }
+
+    function isAlreadyInLogs(evId, isoLocal) {
+      const evDate = (isoLocal || "").slice(0, 10);
+      return logs.some(t =>
+        (t.planningId && t.planningId === evId && ((t.afspraak || "").slice(0, 10) === evDate)) ||
+        (!t.planningId && (t.afspraak || "").slice(0, 10) === evDate)
+      );
+    }
+
+    async function markPlanningDeleted(planningId, isoLocal) {
+      if (!planningId) return;
+      const plan = plannedRaw.find(p => p.id === planningId);
+      if (!plan) return;
+      const dateKey = (isoLocal || plan.afspraak || "").slice(0, 10);
+      const nextDeletedDates = (plan.deletedDates && typeof plan.deletedDates === "object")
+        ? { ...plan.deletedDates }
+        : {};
+      if (dateKey) nextDeletedDates[dateKey] = true;
+
+      await updateData(`${P_PLAN}/${planningId}`, {
+        status: "verwijderd",
+        deletedAt: Date.now(),
+        updatedBy: DEVICE_ID,
+        deletedDates: nextDeletedDates
+      });
+    }
+
+    function render() {
+      const openWrap = $("listOpen");
+      const planWrap = $("listPlanned");
+      openWrap.innerHTML = "";
+      planWrap.innerHTML = "";
+
+      const seenKeys = new Set();
+      const activeLogs = logs
+        .filter(l => !isDeleted(l) && !isArchiveReady(l))
+        .filter(l => {
+          const day = (l.afspraak || "").slice(0, 10);
+          const key = l.planningId && day ? `${l.planningId}_${day}` : (day || l.id);
+          if (seenKeys.has(key)) return false;
+          seenKeys.add(key);
+          return true;
+        })
+        .sort((a, b) => new Date(a.afspraak || 0) - new Date(b.afspraak || 0));
+
+      if (!activeLogs.length) {
+        openWrap.innerHTML = `<div class="empty">Geen openstaande of lopende dialyses.</div>`;
+      } else {
+        activeLogs.forEach(l => {
+          const autoStatus = computeAutoStatus(l, l.status);
+          const badgeCls = autoStatus === "Afgerond" ? "green" : autoStatus === "Bezig" ? "orange" : "blue";
+          const card = document.createElement("div");
+          card.className = "card";
+          const ufCls = ufClass(l.ufAdvies);
+          card.innerHTML = `
+            <div class="card-head">
+              <span class="card-date">${fmtDT(l.afspraak)}</span>
+              <span class="badge ${badgeCls}">${l.type || "Nacht"} • ${autoStatus}</span>
+            </div>
+            <div class="info-grid">
+              <div class="info-box"><span class="info-label">Pre / Droog</span><span class="info-val">${l.preGewicht || "-"} / ${l.droogGewicht || "-"}</span></div>
+              <div class="info-box ${ufCls}"><span class="info-label">UF advies / ing.</span><span class="info-val">${l.ufAdvies || "-"} / ${l.ufIngesteld || "-"}</span></div>
+              <div class="info-box"><span class="info-label">Kant / Bed</span><span class="info-val">${l.kant || "-"} / ${l.bed || "-"}</span></div>
+              <div class="info-box"><span class="info-label">Start / Stop</span><span class="info-val">${fmtDT(l.start)} / ${fmtDT(l.stop)}</span></div>
+            </div>
+            <div class="btn-row">
+              <button class="btn blue">✏️ Openen</button>
+              <button class="btn green">⏹ Stop nu</button>
+            </div>
+          `;
+          const [btnOpen, btnStop] = card.querySelectorAll("button");
+          btnOpen.onclick = () => openModal(l, false);
+          btnStop.onclick = async () => {
+            const stopNu = nowLocalDT();
+            await updateData(`${P_LOGS}/${l.id}`, {
+              stop: stopNu,
+              status: "Afgerond",
+              updatedBy: DEVICE_ID,
+              ts: Date.now()
+            });
+            toast("Live opgeslagen");
+          };
+          openWrap.appendChild(card);
+        });
+      }
+
+      const today = new Date();
+      const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      let planned = [];
+      plannedRaw.forEach(p => { planned = planned.concat(expandPlanning(p)); });
+      planned = planned
+        .filter(x => {
+          const iso = toIsoLocal(x.dt);
+          if (x.dt < startOfToday) return false;
+          if (isAlreadyInLogs(x.id, iso)) return false;
+          if (isPlanningBlocked(x, iso)) return false;
+          return true;
+        })
+        .sort((a, b) => a.dt - b.dt)
+        .slice(0, 10);
+
+      if (!planned.length) {
+        planWrap.innerHTML = `<div class="empty">Geen komende geplande dialyses.</div>`;
+      } else {
+        planned.forEach(ev => {
+          const iso = toIsoLocal(ev.dt);
+          const data = {
+            id: "", planningId: ev.id, afspraak: iso, type: ev.type || "Nacht",
+            herhaling: ev.herhaling || "Geen", einddatum: ev.einddatum || "",
+            droogGewicht: ev.droogGewicht || (settings.droogGewicht ?? "109.0"),
+            status: "Gepland"
+          };
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `
+            <div class="card-head">
+              <span class="card-date">${fmtDT(iso)}</span>
+              <span class="badge blue">${data.type} • Gepland</span>
+            </div>
+            <div class="btn-row">
+              <button class="btn green">▶ Start nu</button>
+              <button class="btn red">🗑️ Delete</button>
+            </div>
+          `;
+          const [btnStart, btnDel] = card.querySelectorAll("button");
+          btnStart.onclick = () => openModal({ ...data, start: nowLocalDT(), status: "Bezig" }, true);
+          btnDel.onclick = async () => {
+            if (!confirm("Deze geplande dialyse verwijderen?")) return;
+            await markPlanningDeleted(ev.id, iso);
+            toast("Live opgeslagen");
+          };
+          planWrap.appendChild(card);
+        });
+      }
+    }
+
+    $("btnNew").onclick = () => openModal({
+      afspraak: nowLocalDT(),
+      type: "Nacht",
+      kant: settings.kant ?? "3",
+      bed: settings.bed ?? "12",
+      machine: settings.machine ?? "",
+      droogGewicht: settings.droogGewicht ?? "109.0"
+    }, true);
+
+    function detectRemoteChange(key, val, sig) {
+      const prevSig = lastSig[key];
+      lastSig[key] = sig;
+      if (firstLoad[key]) { firstLoad[key] = false; return ""; }
+      if (prevSig === sig) return "";
+      const entries = Object.values(val || {});
+      const latest = entries
+        .filter(x => x && typeof x === "object" && x.ts)
+        .sort((a, b) => (b.ts || 0) - (a.ts || 0))[0];
+      const byOther = (val && val.updatedBy && val.updatedBy !== DEVICE_ID) ||
+        (latest && latest.updatedBy && latest.updatedBy !== DEVICE_ID);
+      if (!byOther) return "";
+      if (key === "logs") return "tablet";
+      if (key === "plan") return "planning";
+      if (key === "lists") return "verpleging";
+      if (key === "settings") return "instellingen";
+      return "dialyse";
+    }
+
+    subscribe(P_SETTINGS, (val, meta) => {
+      const sig = JSON.stringify({ kant: val?.kant, bed: val?.bed, machine: val?.machine, droogGewicht: val?.droogGewicht });
+      const label = detectRemoteChange("settings", val, sig);
+      if (val && typeof val === "object") {
+        settings = {
+          kant: val.kant ?? "3",
+          bed: val.bed ?? "12",
+          machine: val.machine ?? "",
+          droogGewicht: val.droogGewicht ?? "109.0"
+        };
+      }
+      markLive(label, meta);
+    }, markErr);
+
+    subscribe(P_LISTS, (val, meta) => {
+      const sig = JSON.stringify(val?.verpleging || []);
+      const label = detectRemoteChange("lists", val, sig);
+      if (val) {
+        lists = { verpleging: Array.isArray(val.verpleging) ? val.verpleging : [] };
+        renderVerplegingChips();
+      }
+      markLive(label, meta);
+    }, markErr);
+
+    subscribe(P_LOGS, (val, meta) => {
+      const clean = Object.fromEntries(Object.entries(val || {}).map(([k, v]) => {
+        if (!v || typeof v !== "object") return [k, v];
+        const { ts, updatedBy, ...rest } = v;
+        return [k, rest];
+      }));
+      const sig = JSON.stringify(clean);
+      const label = detectRemoteChange("logs", val, sig);
+      logs = Object.entries(val || {}).map(([id, item]) => ({ id, ...item }));
+      render();
+      markLive(label, meta);
+    }, markErr);
+
+    subscribe(P_PLAN, (val, meta) => {
+      const clean = Object.fromEntries(Object.entries(val || {}).map(([k, v]) => {
+        if (!v || typeof v !== "object") return [k, v];
+        const { ts, updatedBy, deletedAt, ...rest } = v;
+        return [k, rest];
+      }));
+      const sig = JSON.stringify(clean);
+      const label = detectRemoteChange("plan", val, sig);
+      plannedRaw = Object.entries(val || {}).map(([id, item]) => ({ id, ...item }));
+      render();
+      markLive(label, meta);
+    }, markErr);
+
+    setInterval(render, 60000);
+    renderVerplegingChips();
+  </script>
+</body>
+</html>
