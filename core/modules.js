@@ -9,12 +9,12 @@ export const MODULES = [
     svgIcon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><path d='M24 6 C24 6 10 22 10 31 A14 14 0 0 0 38 31 C38 22 24 6 24 6 Z' fill='%2329b6f6' stroke='%23000' stroke-width='3'/></svg>"
   },
   {
-  id: "vervoer",
-  name: "Vervoer & Planning",
-  phoneName: "Vervoer",
-  icon: "🚕",
-  tabletUrl: "./proggies/vervoer.html",
-  phoneUrl: "./proggies/vervoer_telefoon.html"
-}
-
+    id: "vervoer",
+    name: "Vervoer",
+    phoneName: "Vervoer",
+    icon: "🚕",
+    tabletUrl: "proggies/vervoer.html",
+    phoneUrl: "proggies/vervoer_telefoon.html",
+    svgIcon: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><rect x='5' y='14' width='38' height='20' rx='3' fill='%23ffd54f' stroke='%23000' stroke-width='3'/><rect x='10' y='18' width='10' height='7' fill='%23ffffff' stroke='%23000' stroke-width='2'/><rect x='24' y='18' width='12' height='7' fill='%23ffffff' stroke='%23000' stroke-width='2'/><circle cx='14' cy='36' r='5' fill='%23333' stroke='%23000' stroke-width='2.5'/><circle cx='34' cy='36' r='5' fill='%23333' stroke='%23000' stroke-width='2.5'/></svg>"
+  }
 ];
