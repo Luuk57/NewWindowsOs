@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Vervoer Telefoon</title>
+  <link rel="stylesheet" href="../core/win-theme.css">
+  <style>
+    body, html {
+      background: #0d141c;
+      color: #fff;
+    }
+    .win-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .fb-pill {
+      font-size: 13px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: #37474f;
+      color: #fff;
+    }
+    .fb-pill.live { background: #1e9e35; }
+    .fb-pill.cache { background: #b26a00; }
+    .fb-pill.err { background: #b81d13; }
+
+    .wrap {
+      padding: 12px;
+      padding-bottom: 96px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    .card {
+      background: #1b2633;
+      border: 2px solid #354b63;
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .badge-top {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: #0056b3;
+      color: #fff;
+    }
+    .badge-top.active { background: #1e9e35; }
+    .afspraak-big { font-size: 30px; font-weight: bold; color: #fff; line-height: 1.15; }
+    .route-big { font-size: 20px; font-weight: bold; color: #ffd400; }
+    .prive-pill {
+      display: none;
+      align-self: flex-start;
+      background: #ffd400;
+      color: #000;
+      font-size: 13px;
+      font-weight: bold;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+
+    .big-btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 20px 14px;
+      font-size: 23px;
+      font-weight: bold;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .big-btn:active { transform: scale(0.98); }
+    .big-btn.green { background: #1e9e35; }
+    .big-btn.blue { background: #0066cc; }
+    .big-btn.red { background: #b81d13; }
+    .big-btn.dark { background: #37474f; font-size: 17px; padding: 14px; }
+    .btn-sub { font-size: 14px; font-weight: normal; opacity: 0.95; }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 14px; font-weight: bold; color: #b8cce0; }
+    input {
+      width: 100%;
+      font-size: 18px;
+      padding: 12px;
+      border-radius: 8px;
+      border: 2px solid #48637e;
+      background: #fff;
+      color: #000;
+    }
+
+    .status-box {
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: bold;
+      background: #253445;
+      border: 2px solid #48637e;
+    }
+    .status-box.ok { background: #145a24; border-color: #2ecc71; }
+    .status-box.early { background: #8a4f00; border-color: #f39c12; }
+    .status-box.late { background: #7a0000; border-color: #ff4d4d; }
+
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(24px);
+      background: #145a24;
+      color: #fff;
+      border: 2px solid #2ecc71;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 9999;
+      max-width: 92vw;
+      text-align: center;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    #toast.err { background: #7a0000; border-color: #ff4d4d; }
+    #toast.info { background: #000080; border-color: #66b2ff; }
+  </style>
+</head>
+<body>
+  <div class="win-topbar">
+    <div class="win-topbar-left">
+      <a class="win-btn" href="../telefoon.html">◀ Terug</a>
+      <span>🚕 Vervoer</span>
+    </div>
+    <span class="fb-pill" id="fbPill">Laden...</span>
+  </div>
+
+  <div class="wrap">
+    <div class="card">
+      <div class="badge-top" id="ritBadge">Geen rit</div>
+      <div class="afspraak-big" id="afspraakText">-</div>
+      <div class="route-big" id="routeText">Wachten op gegevens...</div>
+      <div class="prive-pill" id="privePill">PRIVE</div>
+    </div>
+
+    <button type="button" class="big-btn green" id="btnStart">
+      <span>▶ START NU</span>
+      <span class="btn-sub" id="startSub">Nog niet gestart</span>
+    </button>
+
+    <button type="button" class="big-btn blue" id="btnTussenstop">
+      <span>📍 TUSSENSTOP (GPS)</span>
+      <span class="btn-sub" id="tussenSub">Vult tijd &amp; GPS-adres in</span>
+    </button>
+
+    <div class="card">
+      <div class="field">
+        <label for="stopAdres">Tussenstop adres (GPS / zelflerend)</label>
+        <input type="text" id="stopAdres" list="dlAdressen" placeholder="Wordt gevuld door GPS of typ zelf...">
+      </div>
+      <div class="field">
+        <label for="tussenTijd">Tussenstop tijd</label>
+        <input type="time" id="tussenTijd">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row-2">
+        <div class="field">
+          <label for="chauffeur">Chauffeur</label>
+          <input type="text" id="chauffeur" list="dlChauffeurs" placeholder="Luuk, Jenny">
+        </div>
+        <div class="field">
+          <label for="bedrijf">Bedrijf</label>
+          <input type="text" id="bedrijf" list="dlBedrijven" placeholder="Prive, Comtax">
+        </div>
+      </div>
+    </div>
+
+    <div class="status-box" id="statusBox">
+      <div>Duur rit: <span id="durText">-</span></div>
+      <div id="punctText" style="margin-top:4px;font-size:18px;">Wacht op starttijd...</div>
+    </div>
+
+    <button type="button" class="big-btn red" id="btnStop">
+      <span>🏁 STOP NU (→ Archief)</span>
+      <span class="btn-sub" id="stopSub">Sluit de rit af &amp; zet in Archief</span>
+    </button>
+
+    <button type="button" class="big-btn dark" id="btnSave">💾 Opslaan</button>
+  </div>
+
+  <div id="toast"></div>
+  <datalist id="dlAdressen"></datalist>
+  <datalist id="dlChauffeurs"></datalist>
+  <datalist id="dlBedrijven"></datalist>
+
+  <script type="module">
+    import { PATHS, DEFAULT_LISTS, subscribe, setData, pushData, updateData } from "../core/win-bus.js";
+
+    let lists = structuredClone(DEFAULT_LISTS);
+    let trips = [];
+    let plannedRaw = [];
+    let current = {
+      tripId: null, planningId: "", afspraak: "", van: "", naar: "",
+      start: "", stop: "", stopAdres: "", tussenstopTijd: "", chauffeur: "", bedrijf: ""
+    };
+    let lastLoadedKey = "";
+    let toastTimer = null;
+    const $ = id => document.getElementById(id);
+
+    async function saveTrip(tripId, payload, source = "telefoon") {
+      const clean = { ...payload, source, ts: Date.now() };
+      if (tripId) {
+        await updateData(`${PATHS.ritten}/${tripId}`, clean);
+        return tripId;
+      }
+      return await pushData(PATHS.ritten, clean);
+    }
+
+    async function finishTrip(tripId, stopIso, extra = {}, source = "telefoon") {
+      const clean = { ...extra, stop: stopIso, source, ts: Date.now() };
+      if (tripId) {
+        await updateData(`${PATHS.ritten}/${tripId}`, clean);
+        return tripId;
+      }
+      return await pushData(PATHS.ritten, clean);
+    }
+
+    function toast(msg, type = "ok") {
+      const el = $("toast");
+      el.textContent = msg;
+      el.className = "show" + (type === "err" ? " err" : type === "info" ? " info" : "");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.className = ""; }, 2600);
+    }
+
+    function setFb(text, cls) {
+      const el = $("fbPill");
+      el.textContent = text;
+      el.className = "fb-pill" + (cls ? " " + cls : "");
+    }
+
+    function nowLocalDT() {
+      const d = new Date();
+      const p = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+
+    function nowTime() {
+      const d = new Date();
+      const p = n => String(n).padStart(2, "0");
+      return `${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+
+    function fillDatalists() {
+      const fill = (id, arr) => {
+        const dl = $(id);
+        dl.innerHTML = "";
+        [...new Set(arr)].sort().forEach(v => {
+          const opt = document.createElement("option");
+          opt.value = v;
+          dl.appendChild(opt);
+        });
+      };
+      fill("dlAdressen", lists.adressen);
+      fill("dlChauffeurs", lists.chauffeurs);
+      fill("dlBedrijven", lists.bedrijven);
+    }
+
+    async function learnLists(vals) {
+      let changed = false;
+      const add = (arr, v) => {
+        const c = (v || "").trim();
+        if (c && !arr.some(x => x.toLowerCase() === c.toLowerCase())) { arr.push(c); changed = true; }
+      };
+      add(lists.adressen, vals.van);
+      add(lists.adressen, vals.naar);
+      add(lists.adressen, vals.stopAdres);
+      add(lists.chauffeurs, vals.chauffeur);
+      add(lists.bedrijven, vals.bedrijf);
+      if (!changed) return;
+      fillDatalists();
+      try { await setData(PATHS.lijsten, lists); } catch {}
+    }
+
+    function expandPlanning(item) {
+      const start = new Date(item.afspraak);
+      if (Number.isNaN(start.getTime())) return [];
+      const h = item.herhaling || "Geen";
+      if (h === "Geen" || !item.eindDatum) return [{ ...item, dt: start }];
+      const end = new Date(item.eindDatum + "T23:59:59");
+      if (end < start) return [{ ...item, dt: start }];
+      const out = []; let steps = 0; const cur = new Date(start);
+      if (h === "Elke dag" || h === "Om de dag") {
+        const step = h === "Elke dag" ? 1 : 2;
+        while (cur <= end && steps++ < 250) { out.push({ ...item, dt: new Date(cur) }); cur.setDate(cur.getDate() + step); }
+      } else if (h === "Ma-wo-vrij" || h === "Di-do-za") {
+        const days = h === "Ma-wo-vrij" ? new Set([1, 3, 5]) : new Set([2, 4, 6]);
+        while (cur <= end && steps++ < 250) { if (days.has(cur.getDay())) out.push({ ...item, dt: new Date(cur) }); cur.setDate(cur.getDate() + 1); }
+      } else if (h === "Wekelijks") {
+        while (cur <= end && steps++ < 250) { out.push({ ...item, dt: new Date(cur) }); cur.setDate(cur.getDate() + 7); }
+      } else if (h === "Maandelijks") {
+        let m = 0;
+        while (steps++ < 250) { const d = new Date(start); d.setMonth(start.getMonth() + m++); if (d > end) break; out.push({ ...item, dt: d }); }
+      } else if (h === "Jaarlijks") {
+        let y = 0;
+        while (steps++ < 250) { const d = new Date(start); d.setFullYear(start.getFullYear() + y++); if (d > end) break; out.push({ ...item, dt: d }); }
+      }
+      return out;
+    }
+
+    function toIsoLocal(d) {
+      const p = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+
+    function isDeletedTrip(t) {
+      return String(t?.status || "").trim().toLowerCase() === "verwijderd";
+    }
+
+    function isPlanningBlocked(planItem, isoLocal) {
+      if (!planItem) return false;
+      const evDate = (isoLocal || "").slice(0, 10);
+      const deletedDates = planItem.deletedDates && typeof planItem.deletedDates === "object"
+        ? planItem.deletedDates
+        : {};
+      if (evDate && deletedDates[evDate]) return true;
+      if ((planItem.herhaling || "Geen") === "Geen" && String(planItem.status || "").toLowerCase() === "verwijderd") {
+        return true;
+      }
+      return false;
+    }
+
+    function isAlreadyInTrips(evId, isoLocal) {
+      const evDate = (isoLocal || "").slice(0, 10);
+      return trips.some(t =>
+        (t.planningId && t.planningId === evId && ((t.afspraak || "").slice(0, 10) === evDate || t.afspraak === isoLocal)) ||
+        (!t.planningId && t.afspraak === isoLocal)
+      );
+    }
+
+    function computeStatus() {
+      const aMs = current.afspraak ? new Date(current.afspraak).getTime() : NaN;
+      const sMs = current.start ? new Date(current.start).getTime() : NaN;
+      const eMs = current.stop ? new Date(current.stop).getTime() : NaN;
+      let dur = "-";
+      if (!Number.isNaN(sMs) && !Number.isNaN(eMs) && eMs >= sMs) {
+        const dm = Math.round((eMs - sMs) / 60000);
+        const u = Math.floor(dm / 60), m = dm % 60;
+        dur = u > 0 ? `${u}u ${m}m` : `${dm} min`;
+      }
+      let badgeClass = "ok", status = "Wacht op starttijd...";
+      if (!Number.isNaN(aMs) && !Number.isNaN(sMs)) {
+        const diff = Math.round((sMs - aMs) / 60000);
+        if (diff < -15) { badgeClass = "early"; status = `TE VROEG (${diff} min)`; }
+        else if (diff > 15) { badgeClass = "late"; status = `TE LAAT (+${diff} min)`; }
+        else { badgeClass = "ok"; status = `OP TIJD (${diff >= 0 ? "+" : ""}${diff} min)`; }
+      }
+      const bLow = (current.bedrijf || "").trim().toLowerCase();
+      const cLow = (current.chauffeur || "").trim().toLowerCase();
+      const isPrive = bLow === "prive" || bLow === "privé" || cLow === "luuk" || cLow === "jenny";
+      return { dur, status, badgeClass, isPrive };
+    }
+
+    function render() {
+      const info = computeStatus();
+      if (!current.afspraak && !current.van && !current.naar) {
+        $("ritBadge").textContent = "Geen rit"; $("ritBadge").className = "badge-top";
+        $("afspraakText").textContent = "Geen rit gevonden"; $("routeText").textContent = "Voeg een rit toe op de tablet";
+      } else {
+        $("ritBadge").textContent = current.tripId ? "Actieve rit" : "Eerstvolgende rit";
+        $("ritBadge").className = "badge-top" + (current.tripId ? " active" : "");
+        $("afspraakText").textContent = (current.afspraak || "-").replace("T", " ");
+        $("routeText").textContent = `${current.van || "?"} → ${current.naar || "?"}`;
+      }
+      $("startSub").textContent = current.start ? `Gestart: ${current.start.replace("T", " ")}` : "Nog niet gestart";
+      $("tussenSub").textContent = current.tussenstopTijd ? `Tussenstop: ${current.tussenstopTijd}` : "Vult tijd & GPS-adres in";
+      $("stopSub").textContent = current.stop ? `Gestopt: ${current.stop.replace("T", " ")}` : "Sluit de rit af & zet in Archief";
+      $("durText").textContent = info.dur;
+      $("punctText").textContent = info.status;
+      $("statusBox").className = "status-box" + (current.start ? " " + info.badgeClass : "");
+      $("privePill").style.display = info.isPrive ? "inline-block" : "none";
+    }
+
+    function pickFirstRit() {
+      const now = new Date();
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const openTrips = trips
+        .filter(t => !(t.stop || "").trim() && !isDeletedTrip(t))
+        .sort((a, b) => new Date(a.afspraak || 0) - new Date(b.afspraak || 0));
+
+      if (openTrips.length) {
+        const t = openTrips[0];
+        const key = `trip_${t.id}`;
+        current = {
+          tripId: t.id, planningId: t.planningId || "", afspraak: t.afspraak || "",
+          van: t.van || "", naar: t.naar || "", start: t.start || "", stop: "",
+          stopAdres: t.stopAdres || "", tussenstopTijd: t.tussenstopTijd || "",
+          chauffeur: t.chauffeur || "", bedrijf: t.bedrijf || ""
+        };
+        if (key !== lastLoadedKey || document.activeElement?.tagName !== "INPUT") {
+          lastLoadedKey = key;
+          $("stopAdres").value = current.stopAdres;
+          $("tussenTijd").value = current.tussenstopTijd;
+          $("chauffeur").value = current.chauffeur;
+          $("bedrijf").value = current.bedrijf;
+        }
+        render(); return;
+      }
+
+      let planned = [];
+      plannedRaw.forEach(item => { planned = planned.concat(expandPlanning(item)); });
+      planned = planned
+        .filter(x => {
+          const iso = toIsoLocal(x.dt);
+          return x.dt >= startOfToday && !isAlreadyInTrips(x.id, iso) && !isPlanningBlocked(x, iso);
+        })
+        .sort((a, b) => a.dt - b.dt);
+
+      if (planned.length) {
+        const ev = planned[0];
+        const iso = toIsoLocal(ev.dt);
+        const key = `plan_${ev.id}_${iso}`;
+        current = {
+          tripId: null, planningId: ev.id, afspraak: iso, van: ev.van || "", naar: ev.naar || "",
+          start: "", stop: "", stopAdres: "", tussenstopTijd: "",
+          chauffeur: $("chauffeur").value.trim(), bedrijf: $("bedrijf").value.trim()
+        };
+        if (key !== lastLoadedKey) {
+          lastLoadedKey = key;
+          $("stopAdres").value = "";
+          $("tussenTijd").value = "";
+        }
+        render(); return;
+      }
+
+      current = { tripId: null, planningId: "", afspraak: "", van: "", naar: "", start: "", stop: "", stopAdres: "", tussenstopTijd: "", chauffeur: "", bedrijf: "" };
+      lastLoadedKey = "";
+      render();
+    }
+
+    function buildPayload(forceStop = false) {
+      current.stopAdres = $("stopAdres").value.trim();
+      current.tussenstopTijd = $("tussenTijd").value;
+      current.chauffeur = $("chauffeur").value.trim();
+      current.bedrijf = $("bedrijf").value.trim();
+      if (!forceStop) current.stop = "";
+      const info = computeStatus();
+      return {
+        planningId: current.planningId || "", afspraak: current.afspraak, start: current.start, stop: current.stop,
+        van: current.van || "Stadskanaal", naar: current.naar || "Emmen",
+        stopAdres: current.stopAdres, tussenstopTijd: current.tussenstopTijd,
+        chauffeur: current.chauffeur, bedrijf: current.bedrijf,
+        ritDuur: info.dur, status: info.status, badgeClass: info.badgeClass, isPrive: info.isPrive
+      };
+    }
+
+    async function doSave(msg) {
+      if (!current.afspraak && !current.van && !current.naar) { toast("⚠️ Geen actieve rit", "info"); return; }
+      const payload = buildPayload(false);
+      try {
+        current.tripId = await saveTrip(current.tripId, payload, "telefoon");
+        await learnLists(payload);
+        render(); toast(msg, "ok");
+      } catch (err) { toast("❌ Fout: " + err.message, "err"); }
+    }
+
+    $("btnStart").onclick = async () => {
+      current.start = nowLocalDT();
+      current.stop = "";
+      await doSave("✅ Rit gestart!");
+    };
+
+    $("btnTussenstop").onclick = async () => {
+      $("tussenTijd").value = nowTime();
+      current.tussenstopTijd = $("tussenTijd").value;
+      toast("📍 GPS-adres ophalen...", "info");
+      if (!navigator.geolocation) { await doSave("✅ Tussenstoptijd opgeslagen"); return; }
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const lat = pos.coords.latitude, lon = pos.coords.longitude;
+          try {
+            const resp = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`);
+            const data = await resp.json();
+            const a = data.address || {};
+            const straat = [a.road || "", a.house_number || ""].filter(Boolean).join(" ").trim();
+            const plaats = a.city || a.town || a.village || a.municipality || "";
+            $("stopAdres").value = [straat, plaats].filter(Boolean).join(", ") || `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+          } catch { $("stopAdres").value = `${lat.toFixed(5)}, ${lon.toFixed(5)}`; }
+          await doSave("✅ Tussenstop GPS & tijd opgeslagen!");
+        },
+        async () => { await doSave("✅ Tussenstoptijd opgeslagen (geen GPS)"); },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    };
+
+    $("btnStop").onclick = async () => {
+      if (!current.afspraak && !current.van && !current.naar) { toast("⚠️ Geen actieve rit", "info"); return; }
+      if (!confirm("Rit afsluiten en naar Archief verplaatsen?")) return;
+      const stopIso = nowLocalDT();
+      current.stop = stopIso;
+      const payload = buildPayload(true);
+      try {
+        current.tripId = await finishTrip(current.tripId, stopIso, payload, "telefoon");
+        await learnLists(payload);
+        render(); toast("🏁 Rit gestopt & in Archief!", "ok");
+      } catch (err) { toast("❌ Fout: " + err.message, "err"); }
+    };
+
+    $("btnSave").onclick = () => doSave("✅ Opgeslagen!");
+
+    ["stopAdres", "tussenTijd", "chauffeur", "bedrijf"].forEach(id => {
+      $(id).addEventListener("change", () => {
+        if (current.tripId) doSave("✅ Bijgewerkt!");
+        else render();
+      });
+    });
+
+    subscribe(PATHS.lijsten, (val, meta) => {
+      setFb(meta && meta.fromCache ? "Cache" : "Live", meta && meta.fromCache ? "cache" : "live");
+      if (val) {
+        lists = {
+          adressen: Array.isArray(val.adressen) ? val.adressen : [...DEFAULT_LISTS.adressen],
+          chauffeurs: Array.isArray(val.chauffeurs) ? val.chauffeurs : [...DEFAULT_LISTS.chauffeurs],
+          bedrijven: Array.isArray(val.bedrijven) ? val.bedrijven : [...DEFAULT_LISTS.bedrijven]
+        };
+        fillDatalists();
+      }
+    }, () => setFb("Offline/Cache", "err"));
+
+    subscribe(PATHS.ritten, (val, meta) => {
+      setFb(meta && meta.fromCache ? "Cache" : "Live", meta && meta.fromCache ? "cache" : "live");
+      trips = Object.entries(val || {}).map(([id, item]) => ({ id, ...item }));
+      pickFirstRit();
+    }, () => setFb("Offline/Cache", "err"));
+
+    subscribe(PATHS.planning, (val, meta) => {
+      setFb(meta && meta.fromCache ? "Cache" : "Live", meta && meta.fromCache ? "cache" : "live");
+      plannedRaw = Object.entries(val || {}).map(([id, item]) => ({ id, ...item }));
+      pickFirstRit();
+    }, () => setFb("Offline/Cache", "err"));
+
+    fillDatalists();
+  </script>
+</body>
+</html>
