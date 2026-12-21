@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>MijnWindowsOS — Telefoon</title>
+  <link rel="stylesheet" href="core/win-theme.css">
+  <style>
+    * { user-select: none; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #008080;
+    }
+    #grid {
+      height: calc(100% - 102px);
+      padding: 14px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      align-content: start;
+      overflow-y: auto;
+    }
+    .app-tile {
+      background: var(--win-bg);
+      color: var(--win-ink);
+      text-decoration: none;
+      border-top: 3px solid var(--win-border-hi);
+      border-left: 3px solid var(--win-border-hi);
+      border-right: 3px solid var(--win-border-lo);
+      border-bottom: 3px solid var(--win-border-lo);
+      padding: 22px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 18px;
+      font-weight: bold;
+      text-align: center;
+    }
+    .app-tile:active {
+      border-top: 3px solid var(--win-border-lo);
+      border-left: 3px solid var(--win-border-lo);
+      border-right: 3px solid var(--win-border-hi);
+      border-bottom: 3px solid var(--win-border-hi);
+      background: var(--win-surface);
+    }
+    .app-tile .icon { font-size: 40px; line-height: 1; }
+    #taskbar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 56px;
+      background: var(--win-bg);
+      border-top: 3px solid var(--win-border-hi);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px;
+      gap: 6px;
+    }
+    #clock {
+      height: 40px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      font-size: 16px;
+      font-weight: bold;
+      border-top: 2px solid var(--win-border-mid);
+      border-left: 2px solid var(--win-border-mid);
+      border-right: 2px solid var(--win-border-hi);
+      border-bottom: 2px solid var(--win-border-hi);
+      background: var(--win-bg);
+    }
+  </style>
+</head>
+<body>
+  <div class="win-topbar">
+    <span>📱 L. Wagt OS</span>
+    <span style="font-size:13px;">Mobiel</span>
+  </div>
+
+  <div id="grid"></div>
+
+  <div id="taskbar">
+    <a class="win-btn" style="height:40px;" href="index.html">🚪 Menu</a>
+    <button class="win-btn" style="height:40px;" onclick="location.reload()">🔄 Refresh</button>
+    <div id="clock">00:00</div>
+  </div>
+
+  <script type="module">
+    import { MODULES } from "./core/modules.js";
+
+    const grid = document.getElementById("grid");
+    MODULES.forEach(m => {
+      const a = document.createElement("a");
+      a.className = "app-tile";
+      a.href = m.phoneUrl || m.tabletUrl;
+      a.innerHTML = `<div class="icon">${m.icon}</div><div>${m.phoneName || m.name}</div>`;
+      grid.appendChild(a);
+    });
+
+    function updateClock() {
+      document.getElementById("clock").textContent =
+        new Date().toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
+    }
+    updateClock();
+    setInterval(updateClock, 10000);
+  </script>
+</body>
+</html>
