@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>MijnWindowsOS — Start</title>
+  <link rel="stylesheet" href="core/win-theme.css">
+  <style>
+    body, html {
+      background: #008080;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .page-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .launcher {
+      width: 100%;
+      max-width: 560px;
+      background: var(--win-bg);
+      border-top: 3px solid var(--win-border-hi);
+      border-left: 3px solid var(--win-border-hi);
+      border-right: 3px solid var(--win-border-lo);
+      border-bottom: 3px solid var(--win-border-lo);
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+    }
+    .launcher-title {
+      background: linear-gradient(90deg, var(--win-title-a), var(--win-title-b));
+      color: var(--win-title-ink);
+      padding: 8px 12px;
+      font-size: 18px;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .launcher-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .choice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 480px) {
+      .choice-grid { grid-template-columns: 1fr; }
+    }
+    .choice-btn {
+      background: var(--win-surface);
+      color: var(--win-ink);
+      text-decoration: none;
+      padding: 18px 14px;
+      border-top: 2px solid var(--win-border-hi);
+      border-left: 2px solid var(--win-border-hi);
+      border-right: 2px solid var(--win-border-lo);
+      border-bottom: 2px solid var(--win-border-lo);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-weight: bold;
+      font-size: 18px;
+      text-align: center;
+    }
+    .choice-btn:active {
+      border-top: 2px solid var(--win-border-lo);
+      border-left: 2px solid var(--win-border-lo);
+      border-right: 2px solid var(--win-border-hi);
+      border-bottom: 2px solid var(--win-border-hi);
+    }
+    .choice-sub {
+      font-size: 13px;
+      font-weight: normal;
+      color: var(--win-muted);
+    }
+    .status-bar {
+      background: var(--win-surface);
+      border-top: 2px solid var(--win-border-mid);
+      padding: 8px 12px;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <div class="launcher">
+      <div class="launcher-title">
+        <span>🪟 MijnWindowsOS</span>
+        <span style="font-size:13px;">L. Wagt</span>
+      </div>
+      <div class="launcher-body">
+        <div class="choice-grid">
+          <a class="choice-btn" href="tablet.html">
+            <span>🖥️ Tablet / PC</span>
+            <span class="choice-sub">Bureaublad met vensters</span>
+          </a>
+          <a class="choice-btn" href="telefoon.html">
+            <span>📱 Telefoon</span>
+            <span class="choice-sub">Tegels voor onderweg</span>
+          </a>
+        </div>
+        <a class="choice-btn" href="proggies/vocht.html">
+          <span>💧 Vocht (POS &amp; Lijsten)</span>
+          <span class="choice-sub">Direct openen op Google Sheets</span>
+        </a>
+      </div>
+      <div class="status-bar">
+        <span>Backend: Google Sheets</span>
+        <span id="clock">--:--</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function updateClock() {
+      const el = document.getElementById("clock");
+      if (el) {
+        el.textContent = new Date().toLocaleTimeString("nl-NL", {
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+      }
+    }
+    updateClock();
+    setInterval(updateClock, 10000);
+  </script>
+</body>
+</html>
